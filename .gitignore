@@ -1,0 +1,28 @@
+# 빌드 결과·캐시
+ClassReact.zip
+**/__pycache__/
+*.pyc
+.pio/
+firmware/.pio/
+*.spec
+build/
+dist/
+
+# 학생·수업 기록 (예시 명단만 올림)
+pc-app/data/*
+!pc-app/data/students.example.txt
+
+# 반응 움짤·영상은 저작권 때문에 올리지 않음 (직접 합성한 효과음·배경음악·안내만)
+pc-app/media/*
+!pc-app/media/README.txt
+!pc-app/media/_sounds/
+!pc-app/media/_bgm/
+
+# 루트의 사진·케이스 원본 (케이스는 case/ 폴더에 있음)
+/*.png
+/*.jpg
+/*.3mf
+
+# 개인 설정
+.claude/settings.local.json
+.vscode/
