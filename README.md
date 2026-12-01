@@ -5,6 +5,9 @@
 리모컨은 블루투스 **키보드**로 연결되고, 노트북의 트레이 앱이 그 키를 받아 투명한 화면 위에 그려 줍니다.
 PPT 슬라이드 넘기기·레이저·볼륨 같은 **발표 리모컨** 기능과, 와이파이로 시간·날씨를 받는 **탁상시계**도 들어 있습니다.
 
+> 📘 **만드는 법·사용설명서 (초보자용)**: https://biscuitbox.github.io/science-toolbox/maker/classreact/  
+> ⬇ **노트북 앱 exe · 리모컨 펌웨어**: [Releases](https://github.com/biscuitbox/classreact/releases/latest)
+
 ```
 docs/      PRD (prd-beginner.md 초보자용, prd-expert.md 숙련자용)
 firmware/  리모컨 펌웨어 (PlatformIO, Arduino-ESP32)
