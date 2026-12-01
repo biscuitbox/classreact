@@ -26,3 +26,7 @@ pc-app/media/*
 # 개인 설정
 .claude/settings.local.json
 .vscode/
+
+# 케이스 3D 모델은 원 제작자(MakerWorld) 라이선스상 파일 재배포 불가 — 링크만 안내
+*.3mf
+*.stl

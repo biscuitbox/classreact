@@ -81,7 +81,7 @@ Next steps (user's choice of order):
 
 ## Repository
 
-Public GitHub repo **biscuitbox/classreact** (created 2026-12-02). The git directory lives outside Google Drive at `%USERPROFILE%\git\classreact.git` (the project folder only has a `.git` file pointing there) so Drive sync can't corrupt it. **Not committed** (`.gitignore`): `pc-app/media/*` except `README.txt`, `_sounds/`, `_bgm/` (the reaction clips are YouTube-sourced — never push them), `ClassReact.zip` (> 100 MB), `pc-app/data/*` except `students.example.txt` (scores, stats, logs, student names), photos and the case model in the root.
+Public GitHub repo **biscuitbox/classreact** (created 2026-12-02). The git directory lives outside Google Drive at `%USERPROFILE%\git\classreact.git` (the project folder only has a `.git` file pointing there) so Drive sync can't corrupt it. **Not committed** (`.gitignore`): `pc-app/media/*` except `README.txt`, `_sounds/`, `_bgm/` (the reaction clips are YouTube-sourced — never push them), `ClassReact.zip` (> 100 MB), `pc-app/data/*` except `students.example.txt` (scores, stats, logs, student names), photos in the root, and **3D case files (`*.3mf`, `*.stl`)** — the case the user prints (`Guition_jc4827w543_배터리스피커_v2.3mf`; its 3MF metadata says designer Minh Quang, MakerWorld, 'Standard Digital File License'; parts `guiton_jc4827w543_case-main` + `back_cover_deep_103450_2030spk` = back cover for a 103450 LiPo + 2030 speaker) must not be redistributed — link to the original instead. It was pushed once by mistake on 2026-12-02 and deleted in the next commit (still in the first commit's history unless the user decides to rewrite it).
 
 ## Media content notes
 
