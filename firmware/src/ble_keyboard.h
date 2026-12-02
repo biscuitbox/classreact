@@ -5,6 +5,7 @@
 namespace blekb {
 void begin(const char *name, const char *manufacturer);
 bool connected();
+const char *peerAddress();  // 연결된 PC 의 블루투스 주소 (없으면 "-")
 void send(KeyCmd cmd);            // 눌렀다 떼기
 void sendConsumer(uint16_t usage); // 볼륨 -/+/음소거 (Consumer Control)
 void setBattery(uint8_t percent);

@@ -33,7 +33,10 @@ int lastErr = 0;
 int wxErr = 0;  // 마지막 날씨 받기 실패: HTTP 코드(-1 = 연결 실패), -200 = JSON, 0 = 성공
 uint32_t lastOkAt = 0;
 
+// 동기화가 끝나면 Wi-Fi 를 완전히 끔(배터리 절약). 2026-12-02 에 BLE 가 PC 에서 안 보이는 원인으로 의심해
+// 끄지 않는 방식도 시험했지만 차이 없었음(폰에서는 보이고 그 PC 동글만 못 봄) → 원래대로.
 void wifiOff() {
+  if (WiFi.getMode() == WIFI_OFF) return;  // 부팅 직후처럼 아직 한 번도 안 켰으면 손대지 않음
   WiFi.scanDelete();
   WiFi.disconnect(true, false);
   WiFi.mode(WIFI_OFF);

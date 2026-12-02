@@ -385,10 +385,17 @@ void toRot(int &x, int &y) {
   }
 }
 
+// NVS "theme": bit0 = 밝게, bit1 = 패널 색 반전 (2026-12-02: LCD_IPS false 인데 색이 반전돼 보인 적이 있어 설정에서 고르게 함)
+bool lcdInvert = true;
+uint8_t themeValue() { return uiTheme | (lcdInvert ? 2 : 0); }
 void setTheme(uint8_t t, bool save = true) {
   applyTheme(t);
+  lcdInvert = (t >> 1) & 1;
   clockTheme = uiTheme ? 0 : 1;  // 전체가 밝게면 시계도 밝게(남색 바탕·흰 판), 어둡게면 어둡게
-  if (save) prefs.putUChar("theme", uiTheme);
+  if (save) {
+    prefs.putUChar("theme", themeValue());
+    gfx->invertDisplay(lcdInvert);
+  }
 }
 
 bool isFav(uint8_t item) {
@@ -453,7 +460,10 @@ void drawTarget(uint8_t i, uint8_t state /*0 보통 1 누름 2 길게*/) {
         case SET_BT: lab = L_SET_BT; break;
         case SET_BAT: lab = L_SET_BAT; break;
         case SET_WIFI: lab = L_SET_WIFI; break;
-        case SET_THEME: lab = L_SET_THEME; val = uiTheme ? L_V_B3 : L_V_B1; break;
+        case SET_THEME:
+          lab = L_SET_THEME;
+          val = lcdInvert ? (uiTheme ? L_V_TH_LI : L_V_TH_DI) : (uiTheme ? L_V_B3 : L_V_B1);
+          break;
         case SET_CITY: lab = L_SET_CITY; val = L_CITY0 + cityIdx; break;
       }
       if (val != NO_LABEL) {
@@ -1673,9 +1683,21 @@ void goSleep() {
   gpio_hold_en((gpio_num_t)PIN_LCD_BL);  // 잠든 동안 백라이트 꺼진 채로
   gpio_deep_sleep_hold_en();
   esp_sleep_enable_ext0_wakeup((gpio_num_t)PIN_BOOT_BTN, 0);
+  // 터치 INT 의 '평소' 높낮이를 100ms 동안 확인하고 그 반대가 되면 깨어나기.
+  // (2026-12-02: 평소 HIGH 일 때만 켜던 예전 방식은 실제 보드에서 터치로 안 깨어났음 → GT911 INT 가 평소 LOW 로 추정)
   pinMode(PIN_TOUCH_INT, INPUT);
-  if (digitalRead(PIN_TOUCH_INT) == HIGH)  // 터치 INT 가 평소 HIGH 일 때만 터치로 깨우기 (아니면 바로 깨어나 버림)
+  int highs = 0;
+  for (int i = 0; i < 20; i++) {
+    highs += digitalRead(PIN_TOUCH_INT);
+    delay(5);
+  }
+  if (highs == 20)
     esp_sleep_enable_ext1_wakeup(1ULL << PIN_TOUCH_INT, ESP_EXT1_WAKEUP_ANY_LOW);
+  else if (highs == 0)
+    esp_sleep_enable_ext1_wakeup(1ULL << PIN_TOUCH_INT, ESP_EXT1_WAKEUP_ANY_HIGH);
+  Serial.printf("[SLEEP] touch INT idle highs=%d/20 -> touch wake %s\n", highs,
+                highs == 20 ? "on LOW" : highs == 0 ? "on HIGH" : "off (unstable)");
+  Serial.flush();
   esp_deep_sleep_start();
 }
 
@@ -1984,7 +2006,7 @@ void onTap(const Target &t) {
         case MN_SET: popup = 0; openClockSet(); break;
         case MN_WIFI: popup = 0; openWifi(PAGE_CLOCK); break;
         case MN_THEME:
-          setTheme(uiTheme ^ 1);
+          setTheme(themeValue() ^ 1);  // 시계 메뉴: 밝게/어둡게만 바꾸고 색 반전은 그대로
           popupAt = millis();
           drawPage();
           break;
@@ -2089,8 +2111,8 @@ void onTap(const Target &t) {
         case SET_WIFI:
           openWifi(PAGE_SETTINGS);
           break;
-        case SET_THEME:
-          setTheme(uiTheme ^ 1);
+        case SET_THEME:  // 어둡게 → 밝게 → 어둡게·색 반전 → 밝게·색 반전
+          setTheme((themeValue() + 1) & 3);
           drawPage();
           break;
         case SET_CITY:
@@ -2137,10 +2159,20 @@ void updateBattery() {
 #if PIN_BAT_CHG >= 0
   chg = digitalRead(PIN_BAT_CHG) == LOW;
 #else
-  // 충전 표시선이 없으면 전압 추세로 추정: 1분 사이 +15mV 이상 오르거나 4.17V 이상이면 충전(또는 충전 끝) 중
+  // 충전 표시선이 없음: PC USB 가 꽂혀 있으면(USB 신호 감지) 충전 중, 아니면 전압 추세로 추정(1분 사이 +15mV 이상 = 충전기)
+  // (USB 가 꽂힌 동안 GPIO5 는 충전 전압을 읽어 % 가 높게 나옴 — 번개 표시로 구분)
   int oldest = batHistN == 30 ? batHist[batHistI] : (batHistN ? batHist[0] : batMv);
-  chg = (batMv - oldest > 15) || batMv >= 4170;
+  chg = batMv - oldest > 15;
+#if ARDUINO_USB_MODE
+  if (HWCDC::isPlugged()) chg = true;
 #endif
+#endif
+  static uint32_t lastBatLog = 0;
+  if (!lastBatLog || millis() - lastBatLog >= 30000) {  // 배터리 점검용: 30초마다 시리얼에 원시값
+    lastBatLog = millis();
+    Serial.printf("[BAT] pin%d raw=%dmV bat=%dmV avg=%dmV pct=%d chg=%d | BLE peer=%s\n", PIN_BAT_ADC,
+                  (int)(sum / 8), mv, batMv, pct, (int)chg, blekb::peerAddress());
+  }
   batHist[batHistI] = batMv;
   batHistI = (batHistI + 1) % 30;
   if (batHistN < 30) batHistN++;
@@ -2485,7 +2517,7 @@ void setup() {
   cityIdx = prefs.getUChar("city", 0);
   if (cityIdx >= CITY_COUNT) cityIdx = 0;
   orient = prefs.getUChar("orient", 0) & 3;
-  setTheme(prefs.getUChar("theme", 0), false);
+  setTheme(prefs.getUChar("theme", 2), false);  // 기본 = 어둡게·색 반전 (2026-12-02 사용자 확인: 이 값에서 색이 맞음)
   clockSec = prefs.getBool("csec", true);
   studyOrient = prefs.getUChar("sorient", 0) & 3;
   studyFocusMin = prefs.getUChar("pomoF", POMO_FOCUS_MIN);
@@ -2500,6 +2532,7 @@ void setup() {
   backlight(BL_LEVELS[brightIdx]);
 
   if (!gfx->begin()) Serial.println("[LCD] init failed");
+  gfx->invertDisplay(lcdInvert);
   gfx->fillScreen(C_BG);
 
   touch.begin();
@@ -2583,6 +2616,9 @@ void loop() {
     } else if (!dimmed && page != PAGE_CLOCK) {
       dimmed = true;
       backlight(BL_DIM);
+    } else if (dimmed && !timer.on && !study.on && millis() - lastActivity > dimMs + AUTO_SLEEP_AFTER_DIM_MS) {
+      Serial.println("[SLEEP] auto (idle)");
+      goSleep();
     }
   }
   delay(15);

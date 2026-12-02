@@ -49,6 +49,8 @@ static const uint32_t DIM_OPTIONS_MS[5] = {60000, 180000, 600000, 180000, 0};
 #define DIM_CLOCK_IDX    3
 #define BL_CLOCK            70     // 시계 화면 밝기
 #define BL_DIM              12
+// 어두워진 뒤 이만큼 더 안 만지면 자동 절전(딥슬립, BOOT 로 깨움). 타이머·공부 타이머가 돌 때와 '시계로'·'안 함' 일 때는 안 잠
+#define AUTO_SLEEP_AFTER_DIM_MS 600000
 
 #define BLE_DEVICE_NAME  "ClassReact"
 #define BLE_MANUFACTURER "Classroom Maker"
@@ -89,7 +91,9 @@ static const uint16_t TIMER_PRESETS_S[4] = {60, 180, 300, 600};
 //    PIN_BAT_CHG: 충전 IC 의 충전 중 표시 선이 연결된 핀(LOW = 충전 중). 없으면 -1 → 전압 추세로 추정.
 // ---------------------------------------------------------------------------
 #define PIN_BAT_ADC    5      // 2026-12-01 확인: GPIO5 = 배터리 전압의 절반 (완충 근처에서 2050~2100mV)
-#define BAT_DIVIDER   2.0f
+// 2026-12-02 배터리만 연결(USB 뺌, 막 충전한 상태)에서 GPIO5 = 2150~2200mV → ×2 면 4.3~4.4V 로 LiPo 최대(4.2V)보다 높음.
+// ADC 가 몇 % 높게 읽는 것으로 보고 2175mV ≈ 4.2V 로 맞춤 (멀티미터로 재면 다시 맞출 것)
+#define BAT_DIVIDER   1.93f
 #define PIN_BAT_CHG   -1
 // 배터리 핀 찾기 화면에서 전압을 보여줄 후보 핀 (화면·터치·USB·BOOT 핀 제외)
 static const uint8_t BAT_PROBE_PINS[] = {2, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18};

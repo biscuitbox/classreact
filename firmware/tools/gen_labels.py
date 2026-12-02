@@ -152,6 +152,9 @@ LABELS: list[tuple[str, str, int, bool]] = [
     ("V_D10", "10분 뒤 어둡게", 14, False),
     ("V_DCLOCK", "3분 뒤 시계로", 14, False),
     ("V_DOFF", "안 함", 14, False),
+    # '화면 모양' 값 중 색 반전 (패널 INVON/INVOFF 를 바꿈)
+    ("V_TH_DI", "어둡게·색 반전", 14, False),
+    ("V_TH_LI", "밝게·색 반전", 14, False),
     # 시간 탭 / 공부 타이머 모래시계
     ("TM_CLOCK", "시계", 20, True),
     ("STUDY_TITLE", "공부 타이머", 20, True),
@@ -315,7 +318,7 @@ LABELS: list[tuple[str, str, int, bool]] = [
     ("L_MIN", "분", 13, False),
     # 절전
     ("T_SLEEP", "절전", 20, True),
-    ("SLEEP_MSG", "절전 모드 — BOOT 버튼이나 화면을 누르면 켜져요", 16, True),
+    ("SLEEP_MSG", "절전 모드 — BOOT 버튼을 누르면 켜져요", 16, True),
     ("BAT_TITLE", "배터리 핀 찾기 (전압 mV)", 17, True),
     ("BAT_HELP", "배터리를 뺐다 꽂을 때 1500~2100 사이로 바뀌는 핀 번호를 알려 주세요", 13, False),
     ("BAT_EXIT", "아무 곳이나 누르면 나가기", 13, False),
