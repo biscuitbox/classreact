@@ -57,8 +57,11 @@ python tools/gen_sounds.py  (기본 효과음·배경음악이 없으면 만들�
 - 배포용 exe: `build.bat` → `%USERPROFILE%\ClassReact_dist\ClassReact\ClassReact.exe` 와 `ClassReact.zip`
   (USB 로 학교 노트북에 복사해 압축 풀고 실행).
 
-### 움짤은 이 저장소에 들어 있지 않아요
-저작권 때문에 반응 움짤·영상은 올리지 않았습니다. `pc-app/media/default/<반응id>/` (`great`, `clap`, `oops`,
+### 움짤
+박수·아쉬워·대박에는 직접 만든 픽셀아트 움짤과 효과음이 하나씩 들어 있습니다(`pc-app/media/default/`의
+`clap/clap_seal`, `oops/oops_seal`, `combo/combo_gourd`). 만드는 코드는
+[과학 도구상자](https://github.com/biscuitbox/science-toolbox/tree/main/maker/classreact/gifs)에 있습니다.
+그 밖의 반응 움짤·영상은 저작권 때문에 올리지 않았습니다. `pc-app/media/default/<반응id>/` (`great`, `clap`, `oops`,
 `funny`, `combo`) 폴더를 만들고 직접 만든 이미지, 학생 작품(동의), 자유 이용(CC0) 자료를 넣으세요.
 영상(MP4 등)을 넣었다면 `python tools/extract_audio.py` 를 한 번 실행하면 더 빨리 뜹니다. 자세한 내용은
 `pc-app/media/README.txt`. 저장소의 `media/_sounds`(효과음), `media/_bgm`(배경음악)은 코드로 직접 합성한 소리입니다.
