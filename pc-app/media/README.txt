@@ -23,7 +23,8 @@ _sounds/ 시스템 효과음 (.wav 또는 .mp3, 이름만 맞추면 됨)
 
 저작권: 직접 만든 이미지, 학생 작품(동의), 자유 이용(CC0 등) 자료를 권장합니다.
 
-저장소(GitHub)에는 저작권 때문에 반응 움짤·영상이 들어 있지 않습니다. 위 방법대로 default/<반응id>/ 폴더를 만들어 직접 넣으세요.
+저장소(GitHub)에는 직접 만든 픽셀아트 움짤+효과음 3벌만 들어 있습니다: default/clap(박수), default/oops(아쉬워), default/combo(대박).
+다른 반응 움짤·영상은 저작권 때문에 들어 있지 않습니다. 위 방법대로 default/<반응id>/ 폴더에 직접 넣으세요.
 (지금 반응 id: great, clap, oops, funny, combo / 효과음 이름: timer_end, roulette, roulette_done, confetti, combo, point,
  attention, ox_o, ox_x, count_tick, count_go, noise_alarm, study_focus, study_break)
 _bgm/ 활동 배경음악 (mp3·wav) — 기본곡은 tools/gen_sounds.py 로 직접 합성한 오르골
